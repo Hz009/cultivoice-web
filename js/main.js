@@ -104,21 +104,23 @@ $('ticket').addEventListener('submit',async e=>{e.preventDefault();const t=L[lan
   const country=$('cc').selectedOptions[0];
   const contact=mail?raw:(country.dataset[lang]+' '+raw);
   const payload={first_name:$('nm').value.trim(),last_name:$('ln').value.trim(),language:st.lang,channel:st.ch,contact:contact,country:mail?'':country.value,dial_code:mail?'':country.dataset.code,journey:$('pt').value,level:$('lvl').value,page_lang:lang,date:new Date().toISOString(),...utm()};
-  if(SHEETS_URL){
-    btn.disabled=true;btn.dataset.label=btn.innerHTML;btn.textContent=t.sending;
+  const bookedKey=mail?'e:'+raw.toLowerCase():'p:'+digits;
+  let booked=[];try{booked=JSON.parse(localStorage.getItem('culti-booked')||'[]')}catch(err){}
+  if(booked.includes(bookedKey)){$('err').textContent=t.dup;$('err').scrollIntoView({block:'nearest'});return;}
+  btn.disabled=true;
+  track('form_submit',{practice_lang:st.lang,level:$('lvl').value,journey:$('pt').value,page_lang:lang});
+  $('ticket').classList.add('done');
+  const a=document.createElement('a');a.href=CALENDLY_URL;a.target='_blank';a.rel='noopener noreferrer';a.click();
+  if(!SHEETS_URL){booked.push(bookedKey);try{localStorage.setItem('culti-booked',JSON.stringify(booked))}catch(err){}return;}
+  (async()=>{
     try{
       const check=await fetch(SHEETS_URL+'?contact='+encodeURIComponent(contact));
       const found=await check.json();
-      if(found&&found.duplicate){$('err').textContent=t.dup;btn.disabled=false;btn.innerHTML=btn.dataset.label;$('err').scrollIntoView({block:'nearest'});return;}
-    }catch(err){$('err').textContent=t.send;btn.disabled=false;btn.innerHTML=btn.dataset.label;return;}
-    try{
+      if(found&&found.duplicate){$('ticket').classList.remove('done');$('err').textContent=t.dup;btn.disabled=false;$('err').scrollIntoView({block:'nearest'});return;}
       await fetch(SHEETS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
-    }catch(err){$('err').textContent=t.send;btn.disabled=false;btn.innerHTML=btn.dataset.label;return;}
-    btn.disabled=false;btn.innerHTML=btn.dataset.label;
-  }
-  track('form_submit',{practice_lang:st.lang,level:$('lvl').value,journey:$('pt').value,page_lang:lang});
-  $('ticket').classList.add('done');
-  const a=document.createElement('a');a.href=CALENDLY_URL;a.target='_blank';a.rel='noopener noreferrer';a.click();});
+      booked.push(bookedKey);try{localStorage.setItem('culti-booked',JSON.stringify(booked))}catch(err){}
+    }catch(err){$('err').textContent=t.send;btn.disabled=false;}
+  })();});
 const G={es:{img:'assets/call-alvaro.webp',n:'Álvaro',r:{en:'· Spanish Guide',es:'· Guide de español'}},en:{img:'assets/call-josemanuel.webp',n:'José Manuel',r:{en:'· English Guide',es:'· Guide de inglés'}}};
 let cl=lang==='es'?'en':'es',clSet=false;
 function showCall(){const g=G[cl],ph=$('clPh');ph.src=g.img;ph.alt=g.n;$('clName').textContent=g.n;$('clRole').textContent=g.r[lang];
