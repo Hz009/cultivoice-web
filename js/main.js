@@ -69,7 +69,7 @@ function bindCc(){const pop=$('ccPop');if(!pop)return;
   window.addEventListener('scroll',()=>{if(!pop.hidden)placeCc();},true);}
 const st={lang:'Spanish',ch:'WhatsApp',level:null};
 const $=id=>document.getElementById(id);
-function track(name,data){window.dataLayer=window.dataLayer||[];window.dataLayer.push(Object.assign({event:name},data||{}));}
+function track(name,data){if(typeof gtag==='function')gtag('event',name,data||{});else{window.dataLayer=window.dataLayer||[];window.dataLayer.push(Object.assign({event:name},data||{}));}}
 function utm(){const p=new URLSearchParams(location.search);return{utm_source:p.get('utm_source')||'',utm_medium:p.get('utm_medium')||'',utm_campaign:p.get('utm_campaign')||'',utm_term:p.get('utm_term')||'',utm_content:p.get('utm_content')||''};}
 function setMeta(){document.title=L[lang].title;const d=document.querySelector('meta[name="description"]');if(d)d.content=L[lang].desc;const ogd=document.querySelector('meta[property="og:description"]');if(ogd)ogd.content=L[lang].desc;const ogt=document.querySelector('meta[property="og:title"]');if(ogt)ogt.content=L[lang].title;}
 function setLang(l){lang=l;root.lang=l;try{localStorage.setItem('culti-lang',l)}catch(e){}
@@ -161,7 +161,8 @@ const PAGES=[
   {id:'flight',hash:'first-flight',en:'First Flight',es:'Primer vuelo'}
 ];
 const HASH={top:'home',languages:'languages',journeys:'journey',levels:'journey',how:'how',guides:'how',prices:'prices',board:'board',faq:'more','first-flight':'flight'};
-let pageIndex=0;
+let pageIndex=0,gaPath='';
+function trackPage(){const path=location.pathname+location.search+(location.hash||'#top');if(path===gaPath)return;const first=!gaPath;gaPath=path;if(first||typeof gtag!=='function')return;gtag('event','page_view',{page_title:document.title,page_location:location.origin+path,page_path:path});}
 function showPage(id,hash,push,toTop){
   const i=Math.max(0,PAGES.findIndex(p=>p.id===id));
   pageIndex=i;
@@ -181,6 +182,7 @@ function showPage(id,hash,push,toTop){
     else top();
   }
   requestAnimationFrame(()=>{if(toTop||PAGES[pageIndex].id==='home')top();});
+  trackPage();
 }
 function pageFromHash(){const h=(location.hash||'#top').slice(1);return HASH[h]||'home';}
 document.addEventListener('click',e=>{
