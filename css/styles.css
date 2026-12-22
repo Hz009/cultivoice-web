@@ -27,8 +27,26 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 .lang button{border:0;background:none;color:var(--ink);font:700 14px 'Asap',Arial,sans-serif;padding:8px 12px;min-height:44px;cursor:pointer}
 .lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .top .btn{min-height:44px;padding:10px 20px;font-size:16px;white-space:nowrap}
-@media(max-width:900px){.links{display:none}.lang{margin-left:auto}}
-@media(max-width:520px){.top .btn{display:none}}
+.menu-btn,.menu-demo{display:none}
+.menu-btn{align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1.5px solid var(--ink);border-radius:12px;background:none;cursor:pointer;flex:none}
+.menu-btn span,.menu-btn span::before,.menu-btn span::after{display:block;width:18px;height:2px;background:var(--ink);border-radius:2px}
+.menu-btn span{position:relative}
+.menu-btn span::before,.menu-btn span::after{content:"";position:absolute;left:0}
+.menu-btn span::before{top:-6px}
+.menu-btn span::after{top:6px}
+.top.menu-open .menu-btn span{background:transparent}
+.top.menu-open .menu-btn span::before{top:0;transform:rotate(45deg)}
+.top.menu-open .menu-btn span::after{top:0;transform:rotate(-45deg)}
+@media(max-width:900px){
+.menu-btn{display:inline-flex}
+.lang{margin-left:auto}
+.links{display:none;position:absolute;left:0;right:0;top:100%;margin:0;padding:8px max(5vw,18px) 18px;background:var(--bg);border-bottom:1px solid var(--line);flex-direction:column;gap:0;box-shadow:0 18px 32px rgba(0,0,0,.28)}
+.top.menu-open .links{display:flex}
+.links a{padding:14px 2px;border-bottom:1px solid var(--line);font-size:18px;white-space:normal}
+.links a[aria-current=page]{color:var(--y);text-decoration:none}
+.links .menu-demo{display:inline-flex;width:100%;margin-top:14px;border-bottom:0;padding:12px 26px;font-size:16px}
+}
+@media(max-width:520px){.top .wrap>.btn{display:none}}
 .links a[aria-current=page]{text-decoration:underline;text-underline-offset:4px}
 .page[hidden]{display:none!important}
 @media(max-width:720px){.wa{bottom:16px;right:12px}}
