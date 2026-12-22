@@ -253,7 +253,8 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 .ok a{color:var(--y)}.err{color:#FF9CB8;font-size:14px;font-weight:600;min-height:0}
 .stub{background:var(--grad);color:var(--navy);padding:22px 20px;display:flex;flex-direction:column;gap:12px;border-left:3px dashed var(--navy);position:relative}
 .stub dt{font-size:13px;font-weight:700}.stub dd{margin:0;font:400 22px/1.15 'Dela Gothic One','Arial Black',sans-serif}
-.stub dl{margin:0}.stub .btn{margin-top:auto;width:100%}
+.stub dl{margin:0}.stub-actions{margin-top:auto;display:flex;flex-direction:column;gap:10px}.stub-actions .btn{width:100%;padding-left:12px;padding-right:12px;font-size:16px;white-space:nowrap}
+.stub-prices{background:transparent;color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--navy)}
 .stamp{position:absolute;right:clamp(20px,24%,300px);top:38%;width:200px;height:200px;border-radius:50%;border:6px double #B4436C;color:#B4436C;display:grid;place-items:center;text-align:center;font:400 22px/1.1 'Dela Gothic One','Arial Black',sans-serif;transform:rotate(-14deg) scale(2.4);opacity:0;pointer-events:none;background:rgba(255,254,251,.88)}
 .ticket.done .stamp{opacity:1;transform:rotate(-14deg) scale(1);animation:stamp .5s cubic-bezier(.2,1.4,.4,1) forwards}
 @keyframes stamp{to{opacity:1;transform:rotate(-14deg) scale(1)}}
