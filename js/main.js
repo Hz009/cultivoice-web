@@ -29,7 +29,7 @@ const COUNTRIES=[
 ['Yemen','Yemen','+967','ye'],['Zambia','Zambia','+260','zm'],['Zimbabwe','Zimbabue','+263','zw']
 ];
 function fillCountries(){const cc=$('cc');if(!cc||cc.options.length)return;COUNTRIES.forEach(([en,es,code,iso])=>{const o=document.createElement('option');o.value=en;o.dataset.code=code;o.dataset.iso=iso;o.dataset.en=en+' '+code;o.dataset.es=es+' '+code;o.dataset.nameEn=en;o.dataset.nameEs=es;o.textContent=o.dataset.en;if(en==='United States')o.selected=true;cc.appendChild(o);});paintCc();}
-function flagSrc(iso){return 'assets/flags/'+iso+'.svg';}
+function flagSrc(iso){return '/assets/flags/'+iso+'.svg';}
 function paintCc(){const o=$('cc').selectedOptions[0];if(!o||!$('ccFlag'))return;
   $('ccFlag').src=flagSrc(o.dataset.iso);$('ccCode').textContent=o.dataset.code;
   const name=lang==='es'?o.dataset.nameEs:o.dataset.nameEn;
@@ -123,7 +123,7 @@ $('ticket').addEventListener('submit',async e=>{e.preventDefault();const t=L[lan
       booked.push(bookedKey);try{localStorage.setItem('culti-booked',JSON.stringify(booked))}catch(err){}
     }catch(err){$('err').textContent=t.send;btn.disabled=false;}
   })();});
-const G={es:{img:'assets/call-alvaro.webp',n:'Álvaro',r:{en:'· Spanish Guide',es:'· Guide de español'}},en:{img:'',n:'José Manuel',r:{en:'· English Guide',es:'· Guide de inglés'}}};
+const G={es:{img:'/assets/call-alvaro.webp',n:'Álvaro',r:{en:'· Spanish Guide',es:'· Guide de español'}},en:{img:'',n:'José Manuel',r:{en:'· English Guide',es:'· Guide de inglés'}}};
 let cl=lang==='es'?'en':'es',clSet=false;
 function showCall(){const g=G[cl],ph=$('clPh'),wait=$('clWait'),ready=!!g.img;ph.hidden=!ready;if(wait)wait.hidden=ready;if(ready){ph.src=g.img;ph.alt=g.n;}else{ph.removeAttribute('src');ph.alt='';}$('clName').textContent=g.n;$('clRole').textContent=g.r[lang];
   document.querySelectorAll('.sc-l button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cl===cl));}
@@ -163,9 +163,12 @@ const PAGES=[
   {id:'flight',hash:'first-flight',en:'First Flight',es:'Primer vuelo'}
 ];
 const HASH={top:'home',languages:'languages',journeys:'journey',levels:'journey',how:'how',guides:'how',prices:'prices',board:'board',faq:'more','first-flight':'flight'};
+const PATH={languages:'languages',routes:'journey',journeys:'journey',how:'how',prices:'prices',demo:'board',board:'board',faq:'more','first-flight':'flight'};
+const ROUTE={home:'/',languages:'/languages',journey:'/routes',how:'/how',prices:'/prices',board:'/demo',more:'/faq',flight:'/first-flight'};
 let pageIndex=0,gaPath='';
-function trackPage(){const path=location.pathname+location.search+(location.hash||'#top');if(path===gaPath)return;const first=!gaPath;gaPath=path;if(first||typeof gtag!=='function')return;gtag('event','page_view',{page_title:document.title,page_location:location.origin+path,page_path:path});}
-function showPage(id,hash,push,toTop){
+function trackPage(){const path=location.pathname+location.search;if(path===gaPath)return;const first=!gaPath;gaPath=path;if(first||typeof gtag!=='function')return;gtag('event','page_view',{page_title:document.title,page_location:location.origin+path,page_path:path});}
+function cleanPath(path){const p=(path||'/').replace(/\/+$/,'');return p||'/';}
+function showPage(id,push,toTop){
   const i=Math.max(0,PAGES.findIndex(p=>p.id===id));
   pageIndex=i;
   document.querySelectorAll('.page').forEach(p=>{
@@ -174,19 +177,16 @@ function showPage(id,hash,push,toTop){
     if(on)p.querySelectorAll('.rv').forEach(el=>el.classList.add('in'));
   });
   document.querySelectorAll('[data-page-link]').forEach(a=>a.setAttribute('aria-current',a.dataset.pageLink===PAGES[i].id?'page':'false'));
-  const target=hash||PAGES[i].hash;
-  if(push!==false)history.replaceState(null,'','#'+target);
+  const url=ROUTE[PAGES[i].id]||'/';
+  if(push!==false&&cleanPath(location.pathname)!==url)history.pushState(null,'',url);
+  else if(location.hash||cleanPath(location.pathname)!==url)history.replaceState(null,'',url);
   const top=()=>window.scrollTo({top:0,left:0,behavior:'instant'});
   if(toTop||PAGES[i].id==='home')top();
-  else{
-    const el=document.getElementById(target);
-    if(el)el.scrollIntoView({block:'start'});
-    else top();
-  }
+  else top();
   requestAnimationFrame(()=>{if(toTop||PAGES[pageIndex].id==='home')top();});
   trackPage();
 }
-function pageFromHash(){const h=(location.hash||'#top').slice(1);return HASH[h]||'home';}
+function pageFromLocation(){const key=cleanPath(location.pathname).slice(1).toLowerCase();if(PATH[key])return PATH[key];const h=(location.hash||'').slice(1);return HASH[h]||'home';}
 const topBar=document.querySelector('.top');
 const menuBtn=document.querySelector('.menu-btn');
 function setMenu(open){if(!topBar||!menuBtn)return;topBar.classList.toggle('menu-open',open);menuBtn.setAttribute('aria-expanded',open?'true':'false');}
@@ -197,16 +197,19 @@ document.addEventListener('click',e=>{
   if(topBar&&topBar.classList.contains('menu-open')&&!e.target.closest('.menu-btn')){
     if(!e.target.closest('.top')||e.target.closest('#site-menu a'))setMenu(false);
   }
-  const a=e.target.closest('a[href^="#"]');
-  if(!a)return;
-  const h=a.getAttribute('href').slice(1);
-  if(!HASH[h]&&h!=='')return;
+  const a=e.target.closest('a[href]');
+  if(!a||a.target==='_blank'||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  let url;try{url=new URL(a.href,location.href);}catch(err){return;}
+  if(url.origin!==location.origin)return;
+  const key=cleanPath(url.pathname).slice(1).toLowerCase();
+  const page=!key?'home':PATH[key];
+  if(!page)return;
   e.preventDefault();
-  showPage(HASH[h]||'home',h||'top',true,a.hasAttribute('data-page-link')||h==='top'||h==='');
+  showPage(page,true,true);
 });
-window.addEventListener('hashchange',()=>showPage(pageFromHash(),(location.hash||'#top').slice(1),false));
-document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{const y=window.scrollY;showPage(PAGES[pageIndex].id,PAGES[pageIndex].hash,false,false);window.scrollTo({top:y,left:0,behavior:'instant'});}));
-showPage(pageFromHash(),(location.hash||'#top').slice(1),false);
+window.addEventListener('popstate',()=>showPage(pageFromLocation(),false,true));
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{const y=window.scrollY;showPage(PAGES[pageIndex].id,false,false);window.scrollTo({top:y,left:0,behavior:'instant'});}));
+showPage(pageFromLocation(),false,true);
 }
 
 (()=>{const w=document.querySelector('.wa');if(!w)return;w.classList.remove('hide');})();
