@@ -66,6 +66,12 @@ html{scroll-behavior:smooth;scroll-padding-top:84px}
 .cl-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.call .live{margin:0}
 .cl-main{position:relative;border-radius:22px;overflow:visible}
 .cl-ph{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:22px;transition:opacity .3s}
+.cl-wait{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;aspect-ratio:4/3;border-radius:22px;background:#152E50;color:#F6F1E9;font-weight:700}
+.cl-wait i,.cph-wait i{width:34px;height:34px;border-radius:50%;border:3px solid #2A4670;border-top-color:var(--y);animation:clspin .8s linear infinite}
+@keyframes clspin{to{transform:rotate(360deg)}}
+.cph-wait{position:relative;display:grid;place-items:center;background:#152E50;color:#F6F1E9}
+.cph-wait i{width:18px;height:18px;border-width:2px}
+.cph-wait span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .cl-tag{position:absolute;left:14px;bottom:14px;margin:0;background:rgba(21,46,80,.82);backdrop-filter:blur(6px);color:#FBF7F2;font-size:14px;font-weight:600;padding:7px 12px;border-radius:12px}.cl-tag b{font-weight:800}
 .cl-me{position:absolute;right:-10px;bottom:-14px;width:28%;aspect-ratio:1;background:#152E50;border:3px solid #1E3B63;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
 .cl-me img,.cl-me svg{width:62%;height:auto;border-radius:10px}.cl-me>span{font-size:12px;font-weight:700;color:#D6DEEA}
